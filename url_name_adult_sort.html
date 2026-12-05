@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大人の性癖ソート - R-18</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Yu Gothic", sans-serif;
+    background-color: #0d060a;
+    color: #f8e8ee;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 720px;
+    background-color: #1a0c14;
+    border: 1px solid #591c34;
+    padding: 24px;
+    border-radius: 16px;
+    text-align: center;
+  }
+  h1 {
+    color: #fb7185;
+    font-size: 1.5rem;
+    margin: 0 0 16px 0;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #591c34;
+    background-color: #26101c;
+    color: #d8b4c4;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tab.active {
+    background-color: #be123c;
+    color: #ffffff;
+    border-color: #fb7185;
+  }
+  .box {
+    background-color: #240f1b;
+    border: 1px solid #591c34;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .box label {
+    display: block;
+    font-size: 0.9rem;
+    color: #fecdd3;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    background-color: #12070d;
+    color: #fff1f2;
+    border: 1px solid #6b213e;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  textarea {
+    height: 360px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .btn {
+    background-color: #e11d48;
+    color: #ffffff;
+    border: none;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 4px;
+  }
+  .btn:hover {
+    background-color: #be123c;
+  }
+  .btn-sub {
+    background-color: #3f2232;
+  }
+  .btn-resume {
+    background-color: #7e22ce;
+    width: 100%;
+    margin: 0 0 12px 0;
+  }
+  .battle {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-direction: column;
+  }
+  @media (min-width: 540px) {
+    .battle {
+      flex-direction: row;
+    }
+  }
+  .choice {
+    flex: 1;
+    min-height: 140px;
+    background-color: #2b1120;
+    border: 2px solid #e11d48;
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+  }
+  .choice:hover {
+    background-color: #e11d48;
+  }
+  .ctrl {
+    background-color: #2b1120;
+    border: 1px solid #591c34;
+    color: #d8b4c4;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 3px;
+  }
+  .ctrl:disabled {
+    opacity: 0.35;
+  }
+  .bar {
+    width: 100%;
+    height: 8px;
+    background-color: #2b1120;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .fill {
+    height: 100%;
+    background-color: #fb7185;
+    width: 0%;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    text-align: left;
+  }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #381628;
+  }
+  th {
+    width: 65px;
+    text-align: center;
+    color: #fb7185;
+    background-color: #240f1b;
+  }
+  .rank1 td {
+    color: #fda4af;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1 id="app-title">言葉責め・SM・支配系ソート</h1>
+
+  <div id="screen-setup">
+    <button type="button" class="btn btn-resume hidden" id="btn-resume" onclick="appResume()">前回の続きから再開</button>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tab-0" onclick="appSetPreset(0)">言葉責め・SM・支配系</button>
+      <button type="button" class="tab" id="tab-1" onclick="appSetPreset(1)">フェチ・パーツ・感覚系</button>
+      <button type="button" class="tab" id="tab-2" onclick="appSetPreset(2)">シチュエーション・関係性系</button>
+    </div>
+    <div class="box">
+      <label>🌹 ニックネーム（結果・画像に表示）</label>
+      <input type="text" id="input-nick" placeholder="例：名無し">
+    </div>
+    <div class="box">
+      <label>💋 ソートしたい項目を1行に1つずつ入力（<span id="item-cnt">20</span>項目）</label>
+      <textarea id="input-items" oninput="appUpdateCount()">実況中継（今の状態を言葉にさせる）
+おねだり強要（「〜してください」と言わせる）
+見下し・罵倒
+甘やかし・赤ちゃん扱い（バブみ）
+カウントダウン（限界まで数えさせる）
+許可制（イく・触るのを許可制にする）
+手枷・縄での緊縛
+目隠し・アイマスク
+首輪・リード
+猿轡・ボールギャグ
+スパンキング（お尻叩き）
+首絞め・息止め
+蝋燭・温度責め
+鞭・パドル
+イラマチオ（喉奥責め）
+焦らし・寸止め地獄
+強制絶頂（イっても止めない）
+足舐め・靴舐め奉仕
+ペット扱い・犬化
+公衆の面前での秘密の命令（リモコンバイブ等）</textarea>
+    </div>
+    <button type="button" class="btn" onclick="appStartSort()">最初からソート開始</button>
+    <button type="button" class="btn btn-sub" onclick="appSetPreset(currentPreset)">初期リストに戻す</button>
+  </div>
+
+  <div id="screen-battle" class="hidden">
+    <div style="font-size:0.85rem;color:#fda4af;margin-bottom:8px;" id="battle-nick"></div>
+    <div style="font-size:0.9rem;color:#b89aa6;">
+      <span id="battle-num">Battle 1</span> / <span id="battle-pct">0%</span>
+      <div class="bar"><div class="fill" id="battle-fill"></div></div>
+    </div>
+    <p style="font-weight:bold;font-size:1.15rem;">どっちがより興奮する？</p>
+    <div class="battle">
+      <button type="button" class="choice" id="btn-left" onclick="appPick(-1)"></button>
+      <button type="button" class="choice" id="btn-right" onclick="appPick(1)"></button>
+    </div>
+    <div>
+      <button type="button" class="ctrl" onclick="appPick(0)">引き分け</button>
+      <button type="button" class="ctrl" id="btn-undo" onclick="appUndo()" disabled>↩ 1つ戻る</button>
+      <button type="button" class="ctrl" onclick="appQuit()">中断して戻る</button>
+    </div>
+  </div>
+
+  <div id="screen-result" class="hidden">
+    <div style="color:#fda4af;font-weight:bold;margin-bottom:4px;" id="res-nick"></div>
+    <h2 style="color:#fff;margin:0 0 12px;" id="res-title"></h2>
+    <table>
+      <thead><tr><th>順位</th><th>項目</th></tr></thead>
+      <tbody id="res-body"></tbody>
+    </table>
+    <div style="margin-top:16px;">
+      <button type="button" class="btn" onclick="appSaveImage(false)">全順位を画像保存</button>
+      <button type="button" class="btn" onclick="appSaveImage(true)">TOP10のみ画像保存</button>
+      <button type="button" class="btn btn-sub" onclick="appCopyText()">コピー</button>
+      <button type="button" class="btn btn-sub" onclick="appGoTop()">最初に戻る</button>
+    </div>
+  </div>
+</div>
+<script>
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe3bojoqyJyMDE3y0ci0TMdWd-OBiJgU6dvQl09-VroiSFD0w/formResponse";
+const ENTRY_NICK = "entry.1923363347";
+const ENTRY_GENRE = "entry.1088446619";
+const ENTRY_TOP1 = "entry.1030783862";
+const ENTRY_ALL = "entry.2058437636";
+
+const PRESET_DATA = [
+  {
+    t: "言葉責め・SM・支配系ソート",
+    list: [
+      "実況中継（今の状態を言葉にさせる）",
+      "おねだり強要（「〜してください」と言わせる）",
+      "見下し・罵倒",
+      "甘やかし・赤ちゃん扱い（バブみ）",
+      "カウントダウン（限界まで数えさせる）",
+      "許可制（イく・触るのを許可制にする）",
+      "手枷・縄での緊縛",
+      "目隠し・アイマスク",
+      "首輪・リード",
+      "猿轡・ボールギャグ",
+      "スパンキング（お尻叩き）",
+      "首絞め・息止め",
+      "蝋燭・温度責め",
+      "鞭・パドル",
+      "イラマチオ（喉奥責め）",
+      "焦らし・寸止め地獄",
+      "強制絶頂（イっても止めない）",
+      "足舐め・靴舐め奉仕",
+      "ペット扱い・犬化",
+      "公衆の面前での秘密の命令（リモコンバイブ等）"
+    ]
+  },
+  {
+    t: "フェチ・パーツ・感覚系ソート",
+    list: [
+      "巨乳・爆乳",
+      "貧乳・微乳",
+      "美脚・太もも",
+      "お尻・ヒップライン",
+      "くびれ・腹筋",
+      "うなじ・首筋",
+      "鎖骨・肩甲骨",
+      "脇・脇の下",
+      "足裏・指先",
+      "八重歯・口元",
+      "喘ぎ声・吐息（聴覚）",
+      "我慢する声・噛み殺す声",
+      "水音・粘着音",
+      "体臭・汗の匂い",
+      "香水・シャンプーの香り",
+      "唾液・愛液の糸",
+      "涙目・とろけた表情（アヘ顔）",
+      "赤面・羞恥の表情",
+      "黒ストッキング・タイツ",
+      "ニーハイ・絶対領域"
+    ]
+  },
+  {
+    t: "シチュエーション・関係性系ソート",
+    list: [
+      "寝起き・朝チュン",
+      "酔った勢い・泥酔",
+      "お風呂・混浴",
+      "主従関係（ご主人様とメイド・執事）",
+      "教師と生徒",
+      "上司と部下",
+      "幼馴染との一線越え",
+      "兄妹・姉弟（義理含む）",
+      "人妻・不倫・背徳感",
+      "声を出せない状況（壁一枚向こうに人がいる等）",
+      "雨宿り・密室閉じ込め",
+      "看病・弱っている時",
+      "ケンカの仲直り（喧嘩するほど仲がいい）",
+      "コスプレ・制服プレイ",
+      "着衣のまま（服を脱がせきらない）",
+      "鏡の前（自分たちの姿を見ながら）",
+      "夜這い・寝込みを襲う",
+      "お仕置き・罰ゲーム",
+      "契約・取引関係",
+      "久々の再会・遠距離恋愛の夜"
+    ]
+  }
+];
+
+const SAVE_KEY = "r18_sort_data_v6";
+let currentPreset = 0;
+let currentTitle = PRESET_DATA[0].t;
+let currentNick = "名無し";
+let merges = [];
+let lArr = [];
+let rArr = [];
+let mArr = [];
+let lI = 0;
+let rI = 0;
+let tot = 0;
+let fin = 0;
+let bNum = 1;
+let eq = [];
+let hist = [];
+let ranked = [];
+
+function appGetList() {
+  const raw = document.getElementById("input-items").value;
+  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(s => s !== "");
+  return [...new Set(lines)];
+}
+
+function appUpdateCount() {
+  document.getElementById("item-cnt").textContent = appGetList().length;
+}
+
+function appSetPreset(i) {
+  currentPreset = i;
+  currentTitle = PRESET_DATA[i].t;
+  document.getElementById("app-title").textContent = currentTitle;
+  [0, 1, 2].forEach(n => {
+    document.getElementById("tab-" + n).classList.toggle("active", n === i);
+  });
+  document.getElementById("input-items").value = PRESET_DATA[i].list.join("\n");
+  appUpdateCount();
+}
+
+function appMakeSnap() {
+  return {
+    currentTitle: currentTitle,
+    currentNick: currentNick,
+    merges: JSON.parse(JSON.stringify(merges)),
+    lArr: [...lArr],
+    rArr: [...rArr],
+    mArr: [...mArr],
+    lI: lI,
+    rI: rI,
+    tot: tot,
+    fin: fin,
+    bNum: bNum,
+    eq: [...eq]
+  };
+}
+
+function appLoadSnap(s) {
+  currentTitle = s.currentTitle;
+  currentNick = s.currentNick;
+  merges = s.merges;
+  lArr = s.lArr;
+  rArr = s.rArr;
+  mArr = s.mArr;
+  lI = s.lI;
+  rI = s.rI;
+  tot = s.tot;
+  fin = s.fin;
+  bNum = s.bNum;
+  eq = s.eq;
+  document.getElementById("app-title").textContent = currentTitle;
+  document.getElementById("battle-nick").textContent = "Player: " + currentNick;
+}
+
+function appSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ c: appMakeSnap(), h: hist }));
+  } catch (e) {}
+}
+
+function appCheckSave() {
+  try {
+    const hasData = !!localStorage.getItem(SAVE_KEY);
+    document.getElementById("btn-resume").classList.toggle("hidden", !hasData);
+  } catch (e) {}
+}
+
+function appStartSort() {
+  const arr = appGetList();
+  if (arr.length < 2) {
+    alert("2つ以上の項目を入力してください");
+    return;
+  }
+  currentNick = document.getElementById("input-nick").value.trim() || "名無し";
+  document.getElementById("battle-nick").textContent = "Player: " + currentNick;
+
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+
+  merges = arr.map(x => [x]);
+  tot = 0;
+  let tmp = merges.map(() => 1);
+  while (tmp.length > 1) {
+    let nxt = [];
+    for (let i = 0; i < tmp.length; i += 2) {
+      if (i + 1 < tmp.length) {
+        tot += tmp[i] + tmp[i + 1];
+        nxt.push(tmp[i] + tmp[i + 1]);
+      } else {
+        nxt.push(tmp[i]);
+      }
+    }
+    tmp = nxt;
+  }
+
+  fin = 0;
+  bNum = 1;
+  eq = [];
+  hist = [];
+
+  document.getElementById("screen-setup").classList.add("hidden");
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("screen-battle").classList.remove("hidden");
+
+  appNextPair();
+  appSave();
+}
+
+function appResume() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    appLoadSnap(d.c);
+    hist = d.h || [];
+    document.getElementById("screen-setup").classList.add("hidden");
+    document.getElementById("screen-battle").classList.remove("hidden");
+    appUpdateUI();
+  } catch (e) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    appCheckSave();
+  }
+}
+
+function appNextPair() {
+  if (merges.length <= 1) {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    appShowResult(merges[0]);
+    return;
+  }
+  lArr = merges.shift();
+  rArr = merges.shift();
+  mArr = [];
+  lI = 0;
+  rI = 0;
+  appUpdateUI();
+}
+
+function appUpdateUI() {
+  const p = tot > 0 ? Math.min(99, Math.floor((fin / tot) * 100)) : 0;
+  document.getElementById("battle-num").textContent = "Battle " + bNum;
+  document.getElementById("battle-pct").textContent = p + "%";
+  document.getElementById("battle-fill").style.width = p + "%";
+  document.getElementById("btn-left").textContent = lArr[lI];
+  document.getElementById("btn-right").textContent = rArr[rI];
+  document.getElementById("btn-undo").disabled = hist.length === 0;
+}
+
+function appPick(c) {
+  hist.push(appMakeSnap());
+  bNum++;
+  if (c === -1) {
+    mArr.push(lArr[lI++]);
+    fin++;
+  } else if (c === 1) {
+    mArr.push(rArr[rI++]);
+    fin++;
+  } else {
+    eq.push(lArr[lI] + "|||" + rArr[rI]);
+    mArr.push(lArr[lI++], rArr[rI++]);
+    fin += 2;
+  }
+
+  if (lI === lArr.length || rI === rArr.length) {
+    while (lI < lArr.length) {
+      mArr.push(lArr[lI++]);
+      fin++;
+    }
+    while (rI < rArr.length) {
+      mArr.push(rArr[rI++]);
+      fin++;
+    }
+    merges.push(mArr);
+    appNextPair();
+  } else {
+    appUpdateUI();
+  }
+
+  if (merges.length > 1) {
+    appSave();
+  }
+}
+
+function appUndo() {
+  if (hist.length === 0) return;
+  appLoadSnap(hist.pop());
+  appSave();
+  appUpdateUI();
+}
+
+function appQuit() {
+  appSave();
+  document.getElementById("screen-battle").classList.add("hidden");
+  document.getElementById("screen-setup").classList.remove("hidden");
+  appCheckSave();
+}
+
+function sendToGoogleForm(rankedList) {
+  try {
+    const top1Items = rankedList.filter(r => r.rk === 1).map(r => r.item).join(" / ");
+    const allText = rankedList.map(r => r.rk + "位: " + r.item).join("\n");
+
+    const formData = new URLSearchParams();
+    formData.append(ENTRY_NICK, currentNick);
+    formData.append(ENTRY_GENRE, currentTitle);
+    formData.append(ENTRY_TOP1, top1Items);
+    formData.append(ENTRY_ALL, allText);
+
+    fetch(FORM_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: formData.toString()
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function appShowResult(list) {
+  document.getElementById("screen-battle").classList.add("hidden");
+  document.getElementById("screen-result").classList.remove("hidden");
+  document.getElementById("res-nick").textContent = currentNick + " さんの結果";
+  document.getElementById("res-title").textContent = currentTitle;
+
+  const tb = document.getElementById("res-body");
+  tb.innerHTML = "";
+  ranked = [];
+  let rk = 1;
+
+  list.forEach((item, i) => {
+    if (i > 0 && !eq.includes(list[i - 1] + "|||" + item) && !eq.includes(item + "|||" + list[i - 1])) {
+      rk = i + 1;
+    }
+    ranked.push({ rk: rk, item: item });
+    const tr = document.createElement("tr");
+    if (rk === 1) tr.className = "rank1";
+    tr.innerHTML = "<th>" + rk + "位</th><td>" + item.replace(/</g, "&lt;") + "</td>";
+    tb.appendChild(tr);
+  });
+
+  sendToGoogleForm(ranked);
+}
+
+function appSaveImage(top10) {
+  const rows = top10 ? ranked.slice(0, 10) : ranked;
+  const cv = document.createElement("canvas");
+  const ctx = cv.getContext("2d");
+  const w = 660;
+  const h = 120 + rows.length * 46 + 40;
+  cv.width = w * 2;
+  cv.height = h * 2;
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = "#12070d";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#e11d48";
+  ctx.fillRect(0, 0, w, 8);
+
+  ctx.fillStyle = "#fff1f2";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(currentTitle, w / 2, 52);
+
+  ctx.fillStyle = "#fda4af";
+  ctx.font = "bold 15px sans-serif";
+  ctx.fillText("Player：" + currentNick, w / 2, 82);
+
+  rows.forEach((r, i) => {
+    const y = 115 + i * 46;
+    ctx.fillStyle = r.rk === 1 ? "#e11d48" : "#2b1120";
+    ctx.fillRect(30, y, 64, 30);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(r.rk + "位", 62, y + 20);
+
+    ctx.fillStyle = r.rk === 1 ? "#fda4af" : "#f8e8ee";
+    ctx.font = "15px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(r.item.slice(0, 32), 108, y + 21);
+  });
+
+  const a = document.createElement("a");
+  a.download = "sort_" + Date.now() + ".png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+}
+
+function appCopyText() {
+  const txt = "【" + currentNick + " の " + currentTitle + " 結果】\n" + ranked.map(r => r.rk + "位: " + r.item).join("\n");
+  navigator.clipboard.writeText(txt).then(() => alert("コピーしました！"));
+}
+
+function appGoTop() {
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("screen-setup").classList.remove("hidden");
+  appCheckSave();
+}
+
+appCheckSave();
+</script>
+</body>
+</html>
